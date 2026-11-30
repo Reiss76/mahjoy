@@ -962,3 +962,20 @@ button.mj-pdp-thumb:focus-visible { outline: 2px solid var(--burgundy); outline-
 .mj-video-actions {position:absolute;right:12px;bottom:12px;display:flex;gap:6px;z-index:2;}
 .mj-video-actions button {border:1px solid rgba(255,255,255,.7);border-radius:50%;width:36px;height:36px;background:rgba(54,13,29,.65);color:white;cursor:pointer;font:16px/1 sans-serif;}
 .mj-video-actions button:focus-visible {outline:2px solid var(--burgundy,#681029);outline-offset:3px;}
+
+/* Swipe within the product image without opening the detail page. */
+.mj-card-gallery {display:flex;width:100%;aspect-ratio:1;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;}
+.mj-card-gallery::-webkit-scrollbar {display:none;}
+.mj-card-slide {position:relative;flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;}
+.mj-card-slide .mj-prod-card-img {height:100%;width:100%;object-fit:cover;}
+.mj-card-gallery:focus-visible {outline:2px solid var(--burgundy);outline-offset:-3px;}
+.mj-card-gallery-nav {position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:4px;border-radius:999px;background:#fff;color:var(--burgundy);font:600 12px/1 'Plus Jakarta Sans',sans-serif;}
+.mj-card-gallery-nav button {border:0;background:transparent;color:inherit;width:32px;height:32px;display:grid;place-items:center;cursor:pointer;}
+.mj-card-gallery-nav button:focus-visible {outline:2px solid var(--burgundy);border-radius:50%;}
+.mj-card-swipe-hint {display:none;}
+.mj-card-slide .mj-video-actions {bottom:50px;}
+@media(max-width:767px){
+ .mj-card-gallery-nav button {display:none;}
+ .mj-card-gallery-count {padding:7px 9px;}
+ .mj-card-swipe-hint {position:absolute;bottom:10px;left:10px;display:block;max-width:calc(100% - 75px);border-radius:999px;background:#fff;color:var(--burgundy);padding:7px 9px;font:500 10px/1.2 'Plus Jakarta Sans',sans-serif;pointer-events:none;}
+}

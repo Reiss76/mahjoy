@@ -103,20 +103,74 @@
       document.removeEventListener('visibilitychange', visibility);
     };
   }
+  function cardMedia(product, image) {
+    const photos = [...new Set([image, ...(product.images || [])].map(mediaUrl).filter(Boolean))];
+    const clips = [...new Set((product.videos || []).map(mediaUrl).filter(Boolean))];
+    const primary = mediaUrl(product.primaryVideo);
+    const items = photos.map(url => ({url, video:false})).concat(clips.map(url => ({url, video:true})));
+    const first = items.findIndex(item => item.video && item.url === primary);
+    if (first > 0) items.unshift(items.splice(first, 1)[0]);
+    return items;
+  }
+  function setupCardGallery(element, product, english) {
+    const rail = element.querySelector('.mj-card-gallery');
+    const slides = Array.from(rail.children);
+    const counter = element.querySelector('.mj-card-gallery-count');
+    const settings = Object.fromEntries(Object.entries(product.videoFraming || {}).map(([url, frame]) => [mediaUrl(url), frame]));
+    let active = -1;
+    let stopVideo = null;
+    function select(index) {
+      if (index === active) return;
+      if (stopVideo) { stopVideo(); stopVideo = null; }
+      active = index;
+      slides.forEach((slide, i) => { slide.inert = i !== active; slide.setAttribute('aria-hidden', String(i !== active)); });
+      counter.textContent = (active + 1) + ' / ' + slides.length;
+      const player = slides[active].querySelector('video');
+      if (player) {
+        if (!player.getAttribute('src')) player.src = player.dataset.src;
+        stopVideo = setupVideo(player, videoFrame(settings, player.dataset.src), english, !(product.mutedVideos || []).map(mediaUrl).includes(player.dataset.src));
+      }
+    }
+    function move(index) {
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      rail.scrollTo({left:Math.max(0, Math.min(slides.length - 1, index)) * rail.clientWidth, behavior:reduced ? 'auto' : 'smooth'});
+    }
+    rail.addEventListener('scroll', function () {
+      if (rail.clientWidth) select(Math.max(0, Math.min(slides.length - 1, Math.round(rail.scrollLeft / rail.clientWidth))));
+    }, {passive:true});
+    rail.addEventListener('keydown', function (event) {
+      if (event.target !== rail) return;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); move(active + (event.key === 'ArrowRight' ? 1 : -1)); }
+    });
+    element.querySelectorAll('[data-gallery-step]').forEach(button => button.addEventListener('click', () => move(active + Number(button.dataset.galleryStep))));
+    if (window.ResizeObserver) new window.ResizeObserver(function () { rail.scrollTo({left:active * rail.clientWidth,behavior:'auto'}); }).observe(rail);
+    select(0);
+  }
   function card(product, image, price, english) {
     const state = status(product, english);
     const candidate = mediaUrl(product.primaryVideo);
     const primaryVideo = candidate && (product.videos || []).map(mediaUrl).includes(candidate) ? candidate : null;
-    const element = document.createElement(primaryVideo ? 'div' : 'a');
+    const items = cardMedia(product, image);
+    const gallery = items.length > 1;
+    const separateLink = primaryVideo || gallery;
+    const element = document.createElement(separateLink ? 'div' : 'a');
     element.href = state.soldOut ? '#' : 'product.html#' + product.id;
     element.className = 'mj-prod-card' + (state.soldOut ? ' mj-sold-out' : '') + (state.presale ? ' mj-presale' : '');
     const badge = state.label ? '<span class="mj-coming-soon-badge" style="background:var(--orchid);">' + escape(state.label) + '</span>' : '';
-    const media = primaryVideo ? '<video src="' + escape(primaryVideo) + '"' + (image ? ' poster="' + escape(image) + '"' : '') + ' autoplay loop muted playsinline preload="metadata"' + ' class="mj-prod-card-img" style="object-fit:cover" aria-label="' + (english ? 'Product video' : 'Video del producto') + '"></video>' : null;
+    let media = primaryVideo ? '<video src="' + escape(primaryVideo) + '"' + (image ? ' poster="' + escape(image) + '"' : '') + ' autoplay loop muted playsinline preload="metadata"' + ' class="mj-prod-card-img" style="object-fit:cover" aria-label="' + (english ? 'Product video' : 'Video del producto') + '"></video>' : null;
+    if (gallery) {
+      media = '<div class="mj-card-gallery" tabindex="0" role="region" aria-roledescription="carousel" aria-label="' + escape((english ? 'Photos and videos of ' : 'Fotos y videos de ') + product.name) + '">' + items.map((item, index) =>
+        '<div class="mj-card-slide">' + (item.video
+          ? '<video data-src="' + escape(item.url) + '"' + (image ? ' poster="' + escape(image) + '"' : '') + ' muted playsinline preload="none" class="mj-prod-card-img" aria-label="' + escape(product.name) + ' — Video' + '"></video>'
+          : '<img src="' + escape(item.url) + '" alt="' + escape(product.name) + ' — ' + (index + 1) + '" loading="lazy" draggable="false" class="mj-prod-card-img">') + '</div>'
+      ).join('') + '</div><div class="mj-card-gallery-nav"><button type="button" data-gallery-step="-1" aria-label="' + (english ? 'Previous photo' : 'Foto anterior') + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><span class="mj-card-gallery-count" aria-live="polite">1 / ' + items.length + '</span><button type="button" data-gallery-step="1" aria-label="' + (english ? 'Next photo' : 'Siguiente foto') + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button></div><span class="mj-card-swipe-hint">' + (english ? 'Swipe to explore' : 'Desliza para ver más') + '</span>';
+    }
     element.innerHTML = badge + (media ? '<div class="mj-card-video-wrap">' + media + '</div>' : (image ? '<img src="' + escape(image) + '" alt="' + escape(product.name) + '" class="mj-prod-card-img" style="' + (state.soldOut ? 'opacity:0.7;' : '') + '" onerror="this.style.display=\'none\'">' : '<div class="mj-prod-card-img" style="height:200px;"></div>'))
-      + (primaryVideo ? '<a href="' + element.href + '" style="display:block;color:inherit;text-decoration:none;">' : '')
+      + (separateLink ? '<a href="' + element.href + '" style="display:block;color:inherit;text-decoration:none;">' : '')
       + '<div class="mj-prod-card-body"><div class="mj-prod-card-name" title="' + escape(product.name) + '">' + escape(product.name) + '</div><div class="mj-prod-card-price">' + escape(price) + '</div>'
-      + (state.soldOut ? '' : '<span style="display:inline-block;margin-top:10px;background:var(--burgundy);color:#fff;font-family:Plus Jakarta Sans,sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:8px 18px;border-radius:999px;">' + (english ? 'View Product' : 'Ver producto') + '</span>') + '</div>' + (primaryVideo ? '</a>' : '');
-    if (primaryVideo && element.querySelector) {
+      + (state.soldOut ? '' : '<span style="display:inline-block;margin-top:10px;background:var(--burgundy);color:#fff;font-family:Plus Jakarta Sans,sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:8px 18px;border-radius:999px;">' + (english ? 'View Product' : 'Ver producto') + '</span>') + '</div>' + (separateLink ? '</a>' : '');
+    if (gallery && element.querySelector) setupCardGallery(element, product, english);
+    else if (primaryVideo && element.querySelector) {
       const player = element.querySelector('video');
       const settings = Object.fromEntries(Object.entries(product.videoFraming || {}).map(([url, frame]) => [mediaUrl(url), frame]));
       setupVideo(player, videoFrame(settings, primaryVideo), english, !(product.mutedVideos || []).map(mediaUrl).includes(primaryVideo));
@@ -129,5 +183,5 @@
     const raw = Number(currency === 'USD' ? usd : product.price);
     return Number.isFinite(raw) && raw > 0 ? '$' + raw.toFixed(2) + ' ' + currency : '';
   }
-  window.MJCatalog = {dateLabel, status, prioritize, card, price, videoFrame, setupVideo};
+  window.MJCatalog = {dateLabel, status, prioritize, card, price, videoFrame, setupVideo, cardMedia};
 })();
