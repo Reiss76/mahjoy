@@ -1,7 +1,7 @@
 /* Product photos and explicitly published videos share the same gallery frame. */
 (function (global) {
   'use strict';
-  global.MJProductGallery = function (images, videos, name, english, mutedVideos) {
+  global.MJProductGallery = function (images, videos, name, english, mutedVideos, primaryVideo) {
     mutedVideos = mutedVideos || [];
     var main = document.getElementById('pdp-main-img');
     var wrap = main && main.parentElement;
@@ -9,6 +9,8 @@
     if (!main || !wrap || !thumbs) return;
     var media = images.map(function (url) { return {url: url, video: false}; })
       .concat(videos.map(function (url) { return {url: url, video: true}; }));
+    var primaryIndex = media.findIndex(function (item) { return item.video && item.url === primaryVideo; });
+    if (primaryIndex > 0) media.unshift(media.splice(primaryIndex, 1)[0]);
     var player = document.createElement('video');
     player.id = 'pdp-main-video';
     player.controls = true;
@@ -50,5 +52,6 @@
       button.addEventListener('click', function () { select(item, button); });
       thumbs.appendChild(button);
     });
+    if (media[0] && media[0].video) select(media[0], thumbs.children[0] || null);
   };
 })(window);
