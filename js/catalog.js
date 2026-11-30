@@ -104,7 +104,14 @@
     };
   }
   function cardMedia(product, image) {
-    const photos = [...new Set([image, ...(product.images || [])].map(mediaUrl).filter(Boolean))];
+    // Some catalog responses retain the explicit publication list. Never fall back
+    // to private originals when that list is present, even when it is empty.
+    const published = Array.isArray(product.published_image_urls) ? product.published_image_urls : (product.images || []);
+    const photoUrl = value => {
+      const url = mediaUrl(value);
+      return url && !/^(https?:|\/)/.test(url) ? 'https://proax.app/api/public/media?key=' + encodeURIComponent(url) : url;
+    };
+    const photos = [...new Set([image, ...published].map(photoUrl).filter(Boolean))];
     const clips = [...new Set((product.videos || []).map(mediaUrl).filter(Boolean))];
     const primary = mediaUrl(product.primaryVideo);
     const items = photos.map(url => ({url, video:false})).concat(clips.map(url => ({url, video:true})));

@@ -35,3 +35,9 @@ test('multiple photos are browsable without wrapping the gallery in a product li
   assert.match(result.innerHTML,english?/Swipe to explore/:/Desliza para ver más/);
  }
 });
+
+test('explicit publication list includes published photos and excludes private originals',()=>{
+ const items=context.window.MJCatalog.cardMedia({images:['private.jpg'],published_image_urls:['public1.jpg','public2.jpg']},'https://proax.app/api/public/media?key=public1.jpg');
+ assert.deepEqual(JSON.parse(JSON.stringify(items)),[{url:'https://proax.app/api/public/media?key=public1.jpg',video:false},{url:'https://proax.app/api/public/media?key=public2.jpg',video:false}]);
+ assert.equal(context.window.MJCatalog.cardMedia({images:['private.jpg'],published_image_urls:[]},null).length,0);
+});
