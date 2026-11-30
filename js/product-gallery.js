@@ -1,7 +1,8 @@
 /* Product photos and explicitly published videos share the same gallery frame. */
 (function (global) {
   'use strict';
-  global.MJProductGallery = function (images, videos, name, english) {
+  global.MJProductGallery = function (images, videos, name, english, mutedVideos) {
+    mutedVideos = mutedVideos || [];
     var main = document.getElementById('pdp-main-img');
     var wrap = main && main.parentElement;
     var thumbs = document.getElementById('pdp-thumbnails');
@@ -23,7 +24,7 @@
       main.hidden = item.video;
       main.style.display = item.video ? 'none' : '';
       player.hidden = !item.video;
-      if (item.video) { if (player.getAttribute('src') !== item.url) { player.src = item.url; player.load(); } }
+      if (item.video) { player.defaultMuted = mutedVideos.indexOf(item.url) !== -1; player.muted = player.defaultMuted; if (player.getAttribute('src') !== item.url) { player.src = item.url; player.load(); } }
       else { main.src = item.url; main.alt = name; }
       thumbs.querySelectorAll('button').forEach(function (thumb) {
         thumb.classList.toggle('active', thumb === button);
