@@ -34,15 +34,25 @@
   function escape(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   }
+  function mediaUrl(value) {
+    if (typeof value !== 'string') return null;
+    if (value.startsWith('/api/public/media')) return 'https://proax.app' + value;
+    if (value.startsWith('/public/media')) return 'https://proax.app/api' + value;
+    return value;
+  }
   function card(product, image, price, english) {
     const state = status(product, english);
-    const element = document.createElement('a');
+    const candidate = mediaUrl(product.primaryVideo);
+    const primaryVideo = candidate && (product.videos || []).map(mediaUrl).includes(candidate) ? candidate : null;
+    const element = document.createElement(primaryVideo ? 'div' : 'a');
     element.href = state.soldOut ? '#' : 'product.html#' + product.id;
     element.className = 'mj-prod-card' + (state.soldOut ? ' mj-sold-out' : '') + (state.presale ? ' mj-presale' : '');
     const badge = state.label ? '<span class="mj-coming-soon-badge" style="background:var(--orchid);">' + escape(state.label) + '</span>' : '';
-    element.innerHTML = badge + (image ? '<img src="' + escape(image) + '" alt="' + escape(product.name) + '" class="mj-prod-card-img" style="' + (state.soldOut ? 'opacity:0.7;' : '') + '" onerror="this.style.display=\'none\'">' : '<div class="mj-prod-card-img" style="height:200px;"></div>')
+    const media = primaryVideo ? '<video src="' + escape(primaryVideo) + '"' + (image ? ' poster="' + escape(image) + '"' : '') + ' controls playsinline preload="' + (image ? 'none' : 'metadata') + '"' + ((product.mutedVideos || []).map(mediaUrl).includes(primaryVideo) ? ' muted' : '') + ' class="mj-prod-card-img" style="object-fit:contain" aria-label="' + (english ? 'Product video' : 'Video del producto') + '"></video>' : null;
+    element.innerHTML = badge + (media || (image ? '<img src="' + escape(image) + '" alt="' + escape(product.name) + '" class="mj-prod-card-img" style="' + (state.soldOut ? 'opacity:0.7;' : '') + '" onerror="this.style.display=\'none\'">' : '<div class="mj-prod-card-img" style="height:200px;"></div>'))
+      + (primaryVideo ? '<a href="' + element.href + '" style="display:block;color:inherit;text-decoration:none;">' : '')
       + '<div class="mj-prod-card-body"><div class="mj-prod-card-name" title="' + escape(product.name) + '">' + escape(product.name) + '</div><div class="mj-prod-card-price">' + escape(price) + '</div>'
-      + (state.soldOut ? '' : '<span style="display:inline-block;margin-top:10px;background:var(--burgundy);color:#fff;font-family:Plus Jakarta Sans,sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:8px 18px;border-radius:999px;">' + (english ? 'View Product' : 'Ver producto') + '</span>') + '</div>';
+      + (state.soldOut ? '' : '<span style="display:inline-block;margin-top:10px;background:var(--burgundy);color:#fff;font-family:Plus Jakarta Sans,sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:8px 18px;border-radius:999px;">' + (english ? 'View Product' : 'Ver producto') + '</span>') + '</div>' + (primaryVideo ? '</a>' : '');
     return element;
   }
   function price(product, english) {

@@ -14,11 +14,11 @@ class Element {
   pause() { this.paused=true; }
   load() { this.loads++; }
 }
-function gallery(videos,english=false,photos=['/photo.jpg'],muted=[]) {
+function gallery(videos,english=false,photos=['/photo.jpg'],muted=[],primary=null) {
   const wrap=new Element('div'),main=new Element('img'),thumbs=new Element('div');wrap.appendChild(main);
   const ctx={window:{},document:{getElementById:id=>id==='pdp-main-img'?main:thumbs,createElement:tag=>new Element(tag)}};
   vm.runInNewContext(fs.readFileSync('js/product-gallery.js','utf8'),ctx);
-  ctx.window.MJProductGallery(photos,videos,'Product',english,muted);
+  ctx.window.MJProductGallery(photos,videos,'Product',english,muted,primary);
   return {wrap,main,thumbs,player:wrap.children.find(c=>c.tag==='video')};
 }
 test('photo-only products keep their primary image without an empty player',()=>{
@@ -45,4 +45,14 @@ test('each video starts with its saved sound preference, including on repeat sel
  thumbs.children[1].click();assert.equal(player.muted,true);assert.equal(player.defaultMuted,true);
  player.muted=false;thumbs.children[2].click();assert.equal(player.muted,false);assert.equal(player.defaultMuted,false);
  thumbs.children[1].click();assert.equal(player.muted,true);
+});
+
+test('a saved primary video opens first and retains its sound preference',()=>{
+ const {main,player,thumbs}=gallery(['/one.mp4','/two.mp4'],false,undefined,['/two.mp4'],'/two.mp4');
+ assert.equal(player.src,'/two.mp4');assert.equal(main.hidden,true);assert.equal(player.muted,true);assert.equal(player.paused,true);
+ assert.equal(thumbs.children[0].attributes['aria-pressed'],'true');
+ thumbs.children[1].click();assert.equal(main.hidden,false);assert.equal(player.paused,true);
+});
+test('an unavailable primary video falls back to the photo',()=>{
+ const {player}=gallery(['/one.mp4'],false,undefined,[],'/removed.mp4');assert.equal(player.hidden,true);
 });
