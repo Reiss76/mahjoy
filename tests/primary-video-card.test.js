@@ -14,3 +14,11 @@ test('a missing or unpublished primary video keeps the photo card',()=>{
   assert.equal(result.tag,'a');assert.doesNotMatch(result.innerHTML,/<video/);assert.match(result.innerHTML,/<img/);
  }
 });
+
+test('relative public media URLs resolve to Proax rather than the storefront',()=>{
+ for(const prefix of ['/api/public/media','/public/media']){
+  const url=prefix+'?key=products%2Fvideos%2F31%2Ftest.mp4';
+  const result=card({id:62,name:'Tiles',videos:[url],primaryVideo:url,mutedVideos:[url]},'/photo.jpg','$10',false);
+  assert.match(result.innerHTML,/<video src="https:\/\/proax\.app\/api\/public\/media\?key=/);assert.match(result.innerHTML,/ muted/);
+ }
+});
