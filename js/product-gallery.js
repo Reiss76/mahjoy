@@ -1,7 +1,7 @@
 /* Product photos and explicitly published videos share the same gallery frame. */
 (function (global) {
   'use strict';
-  global.MJProductGallery = function (images, videos, name, english, mutedVideos, primaryVideo) {
+  global.MJProductGallery = function (images, videos, name, english, mutedVideos, primaryVideo, videoFraming) {
     mutedVideos = mutedVideos || [];
     var main = document.getElementById('pdp-main-img');
     var wrap = main && main.parentElement;
@@ -13,7 +13,7 @@
     if (primaryIndex > 0) media.unshift(media.splice(primaryIndex, 1)[0]);
     var player = document.createElement('video');
     player.id = 'pdp-main-video';
-    player.controls = true;
+    player.controls = false;
     player.playsInline = true;
     player.preload = 'metadata';
     player.hidden = true;
@@ -21,12 +21,17 @@
     player.setAttribute('aria-label', name + ' — ' + (english ? 'Product video' : 'Video del producto'));
     if (videos.length) { wrap.appendChild(player); wrap.classList.add('mj-pdp-has-video'); }
     thumbs.replaceChildren();
+    var disposeVideo = null;
     function select(item, button) {
+      if (disposeVideo) { disposeVideo(); disposeVideo = null; }
       player.pause();
       main.hidden = item.video;
       main.style.display = item.video ? 'none' : '';
       player.hidden = !item.video;
-      if (item.video) { player.defaultMuted = mutedVideos.indexOf(item.url) !== -1; player.muted = player.defaultMuted; if (player.getAttribute('src') !== item.url) { player.src = item.url; player.load(); } }
+      if (item.video) {
+        if (player.getAttribute('src') !== item.url) { player.src = item.url; player.load(); }
+        disposeVideo = global.MJCatalog.setupVideo(player, global.MJCatalog.videoFrame(videoFraming, item.url), english, mutedVideos.indexOf(item.url) === -1);
+      }
       else { main.src = item.url; main.alt = name; }
       thumbs.querySelectorAll('button').forEach(function (thumb) {
         thumb.classList.toggle('active', thumb === button);
@@ -36,7 +41,7 @@
     if (!images.length && videos.length) {
       var placeholder = wrap.querySelector('.mj-product-img-placeholder');
       if (placeholder) placeholder.remove();
-      select(media[0], null);
+      if (media.length <= 1) select(media[0], null);
     }
     if (media.length <= 1) return;
     media.forEach(function (item, index) {

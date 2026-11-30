@@ -40,6 +40,74 @@
     if (value.startsWith('/public/media')) return 'https://proax.app/api' + value;
     return value;
   }
+  function videoFrame(settings, url) {
+    const frame = (settings || {})[url] || {};
+    const coordinate = value => typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 50;
+    return {fit: frame.fit === 'contain' ? 'contain' : 'cover', x: coordinate(frame.x), y: coordinate(frame.y)};
+  }
+  // Inline autoplay must start muted on Safari. Audio is enabled only by a visitor gesture.
+  function setupVideo(player, frame, english, allowSound) {
+    player.controls = false;
+    player.autoplay = true;
+    player.loop = true;
+    player.playsInline = true;
+    player.defaultMuted = true;
+    player.muted = true;
+    player.setAttribute('muted', '');
+    player.setAttribute('playsinline', '');
+    player.style.objectFit = frame.fit;
+    player.style.objectPosition = frame.x + '% ' + frame.y + '%';
+    const controls = document.createElement('div');
+    controls.className = 'mj-video-actions';
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    let manualPause = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    player.autoplay = !manualPause;
+    let visible = false;
+    let disposed = false;
+    function label() {
+      toggle.textContent = player.paused ? '▶' : 'Ⅱ';
+      toggle.setAttribute('aria-label', player.paused ? (english ? 'Play video' : 'Reproducir video') : (english ? 'Pause video' : 'Pausar video'));
+    }
+    function start() {
+      if (disposed || manualPause || !visible || player.hidden || document.hidden) return;
+      const attempt = player.play();
+      if (attempt && attempt.catch) attempt.catch(label);
+    }
+    toggle.addEventListener('click', function () {
+      manualPause = !player.paused;
+      if (manualPause) player.pause(); else { visible = true; start(); }
+      label();
+    });
+    player.addEventListener('play', label);
+    player.addEventListener('pause', label);
+    controls.appendChild(toggle);
+    if (allowSound) {
+      const sound = document.createElement('button');
+      sound.type = 'button';
+      function soundLabel() {
+        sound.textContent = player.muted ? '♪ ×' : '♪';
+        sound.setAttribute('aria-label', player.muted ? (english ? 'Enable sound' : 'Activar sonido') : (english ? 'Mute video' : 'Silenciar video'));
+        sound.setAttribute('aria-pressed', String(!player.muted));
+      }
+      sound.addEventListener('click', function () { player.muted = !player.muted; soundLabel(); });
+      soundLabel(); controls.appendChild(sound);
+    }
+    player.parentElement.appendChild(controls);
+    label();
+    const observer = window.IntersectionObserver ? new window.IntersectionObserver(function (entries) {
+      visible = entries[0].isIntersecting;
+      if (visible) start(); else player.pause();
+    }, {threshold: 0.1}) : null;
+    if (observer) observer.observe(player); else { visible = true; start(); }
+    function visibility() { if (document.hidden) player.pause(); else start(); }
+    document.addEventListener('visibilitychange', visibility);
+    return function () {
+      disposed = true; player.pause(); if (observer) observer.disconnect(); controls.remove();
+      player.removeEventListener('play', label); player.removeEventListener('pause', label);
+      document.removeEventListener('visibilitychange', visibility);
+    };
+  }
   function card(product, image, price, english) {
     const state = status(product, english);
     const candidate = mediaUrl(product.primaryVideo);
@@ -48,11 +116,16 @@
     element.href = state.soldOut ? '#' : 'product.html#' + product.id;
     element.className = 'mj-prod-card' + (state.soldOut ? ' mj-sold-out' : '') + (state.presale ? ' mj-presale' : '');
     const badge = state.label ? '<span class="mj-coming-soon-badge" style="background:var(--orchid);">' + escape(state.label) + '</span>' : '';
-    const media = primaryVideo ? '<video src="' + escape(primaryVideo) + '"' + (image ? ' poster="' + escape(image) + '"' : '') + ' controls playsinline preload="' + (image ? 'none' : 'metadata') + '"' + ((product.mutedVideos || []).map(mediaUrl).includes(primaryVideo) ? ' muted' : '') + ' class="mj-prod-card-img" style="object-fit:contain" aria-label="' + (english ? 'Product video' : 'Video del producto') + '"></video>' : null;
-    element.innerHTML = badge + (media || (image ? '<img src="' + escape(image) + '" alt="' + escape(product.name) + '" class="mj-prod-card-img" style="' + (state.soldOut ? 'opacity:0.7;' : '') + '" onerror="this.style.display=\'none\'">' : '<div class="mj-prod-card-img" style="height:200px;"></div>'))
+    const media = primaryVideo ? '<video src="' + escape(primaryVideo) + '"' + (image ? ' poster="' + escape(image) + '"' : '') + ' autoplay loop muted playsinline preload="metadata"' + ' class="mj-prod-card-img" style="object-fit:cover" aria-label="' + (english ? 'Product video' : 'Video del producto') + '"></video>' : null;
+    element.innerHTML = badge + (media ? '<div class="mj-card-video-wrap">' + media + '</div>' : (image ? '<img src="' + escape(image) + '" alt="' + escape(product.name) + '" class="mj-prod-card-img" style="' + (state.soldOut ? 'opacity:0.7;' : '') + '" onerror="this.style.display=\'none\'">' : '<div class="mj-prod-card-img" style="height:200px;"></div>'))
       + (primaryVideo ? '<a href="' + element.href + '" style="display:block;color:inherit;text-decoration:none;">' : '')
       + '<div class="mj-prod-card-body"><div class="mj-prod-card-name" title="' + escape(product.name) + '">' + escape(product.name) + '</div><div class="mj-prod-card-price">' + escape(price) + '</div>'
       + (state.soldOut ? '' : '<span style="display:inline-block;margin-top:10px;background:var(--burgundy);color:#fff;font-family:Plus Jakarta Sans,sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:8px 18px;border-radius:999px;">' + (english ? 'View Product' : 'Ver producto') + '</span>') + '</div>' + (primaryVideo ? '</a>' : '');
+    if (primaryVideo && element.querySelector) {
+      const player = element.querySelector('video');
+      const settings = Object.fromEntries(Object.entries(product.videoFraming || {}).map(([url, frame]) => [mediaUrl(url), frame]));
+      setupVideo(player, videoFrame(settings, primaryVideo), english, !(product.mutedVideos || []).map(mediaUrl).includes(primaryVideo));
+    }
     return element;
   }
   function price(product, english) {
@@ -61,5 +134,5 @@
     const raw = Number(currency === 'USD' ? usd : product.price);
     return Number.isFinite(raw) && raw > 0 ? '$' + raw.toFixed(2) + ' ' + currency : '';
   }
-  window.MJCatalog = {dateLabel, status, prioritize, card, price};
+  window.MJCatalog = {dateLabel, status, prioritize, card, price, videoFrame, setupVideo};
 })();

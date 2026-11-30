@@ -193,7 +193,7 @@ async function loadProduct() {
   }
 
   // The API includes only videos explicitly published from Proax.
-  window.MJProductGallery(images, (product.videos || []).map(resolveImageUrl).filter(Boolean), product.name, isEnglish, (product.mutedVideos || []).map(resolveImageUrl).filter(Boolean), resolveImageUrl(product.primaryVideo));
+  window.MJProductGallery(images, (product.videos || []).map(resolveImageUrl).filter(Boolean), product.name, isEnglish, (product.mutedVideos || []).map(resolveImageUrl).filter(Boolean), resolveImageUrl(product.primaryVideo), Object.fromEntries(Object.entries(product.videoFraming || {}).map(([url, frame]) => [resolveImageUrl(url), frame])));
 
   // Category badge
   document.getElementById('pdp-category-badge').textContent = catLabel;
