@@ -1,0 +1,53 @@
+/* Product photos and explicitly published videos share the same gallery frame. */
+(function (global) {
+  'use strict';
+  global.MJProductGallery = function (images, videos, name, english) {
+    var main = document.getElementById('pdp-main-img');
+    var wrap = main && main.parentElement;
+    var thumbs = document.getElementById('pdp-thumbnails');
+    if (!main || !wrap || !thumbs) return;
+    var media = images.map(function (url) { return {url: url, video: false}; })
+      .concat(videos.map(function (url) { return {url: url, video: true}; }));
+    var player = document.createElement('video');
+    player.id = 'pdp-main-video';
+    player.controls = true;
+    player.playsInline = true;
+    player.preload = 'metadata';
+    player.hidden = true;
+    player.className = 'mj-pdp-main-video';
+    player.setAttribute('aria-label', name + ' — ' + (english ? 'Product video' : 'Video del producto'));
+    if (videos.length) { wrap.appendChild(player); wrap.classList.add('mj-pdp-has-video'); }
+    thumbs.replaceChildren();
+    function select(item, button) {
+      player.pause();
+      main.hidden = item.video;
+      main.style.display = item.video ? 'none' : '';
+      player.hidden = !item.video;
+      if (item.video) { if (player.getAttribute('src') !== item.url) { player.src = item.url; player.load(); } }
+      else { main.src = item.url; main.alt = name; }
+      thumbs.querySelectorAll('button').forEach(function (thumb) {
+        thumb.classList.toggle('active', thumb === button);
+        thumb.setAttribute('aria-pressed', String(thumb === button));
+      });
+    }
+    if (!images.length && videos.length) {
+      var placeholder = wrap.querySelector('.mj-product-img-placeholder');
+      if (placeholder) placeholder.remove();
+      select(media[0], null);
+    }
+    if (media.length <= 1) return;
+    media.forEach(function (item, index) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'mj-pdp-thumb' + (index === 0 ? ' active' : '');
+      button.setAttribute('aria-pressed', String(index === 0));
+      button.setAttribute('aria-label', (item.video ? (english ? 'Play video ' : 'Ver video ') : (english ? 'View photo ' : 'Ver foto ')) + (index + 1));
+      if (item.video) { button.textContent = '▶'; button.classList.add('mj-pdp-video-thumb'); }
+      else {
+        var image = document.createElement('img'); image.src = item.url; image.alt = ''; image.loading = 'lazy'; button.appendChild(image);
+      }
+      button.addEventListener('click', function () { select(item, button); });
+      thumbs.appendChild(button);
+    });
+  };
+})(window);

@@ -946,3 +946,13 @@ body.w-nav-open .nav-menu { display: flex !important; }
 /* The contact bubble must not cover the last categories while browsing Shop. */
 body.mj-nav-open #mj-wa-bubble,
 body.w-nav-open #mj-wa-bubble { display: none !important; }
+
+/* Published video media stays inside the product photo frame. */
+.mj-pdp-has-video { aspect-ratio: 1; }
+.mj-pdp-has-video .mj-pdp-main-img { height: 100% !important; object-fit: contain !important; }
+.mj-pdp-main-video { width: 100%; height: 100%; object-fit: contain; }
+.mj-pdp-main-video[hidden] { display: none; }
+button.mj-pdp-thumb { padding: 0; overflow: hidden; background: #fdf8fb; }
+button.mj-pdp-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+button.mj-pdp-video-thumb { color: var(--burgundy); font-size: 1.25rem; }
+button.mj-pdp-thumb:focus-visible { outline: 2px solid var(--burgundy); outline-offset: 2px; }
