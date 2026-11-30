@@ -13,6 +13,7 @@
     if (primaryIndex > 0) media.unshift(media.splice(primaryIndex, 1)[0]);
     var player = document.createElement('video');
     player.id = 'pdp-main-video';
+    if (images.length) player.poster = images[0];
     player.controls = false;
     player.playsInline = true;
     player.preload = 'metadata';

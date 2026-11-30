@@ -48,7 +48,8 @@
   // Inline autoplay must start muted on Safari. Audio is enabled only by a visitor gesture.
   function setupVideo(player, frame, english, allowSound) {
     player.controls = false;
-    player.autoplay = true;
+    const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    player.autoplay = !reducedMotion;
     player.loop = true;
     player.playsInline = true;
     player.defaultMuted = true;
@@ -56,7 +57,7 @@
     player.setAttribute('muted', '');
     player.setAttribute('playsinline', '');
     player.setAttribute('webkit-playsinline', '');
-    player.setAttribute('autoplay', '');
+    if (!reducedMotion) player.setAttribute('autoplay', ''); else player.removeAttribute('autoplay');
     player.setAttribute('loop', '');
     player.removeAttribute('controls');
     player.style.objectFit = frame.fit;
@@ -66,7 +67,7 @@
     let visible = false;
     let disposed = false;
     function start() {
-      if (disposed || !visible || player.hidden || document.hidden || !player.paused) return;
+      if (reducedMotion || disposed || !visible || player.hidden || document.hidden || !player.paused) return;
       const attempt = player.play();
       // Safari can reject autoplay at OS level. Keep the first frame, never add a play overlay.
       if (attempt && attempt.catch) attempt.catch(function () {});

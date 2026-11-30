@@ -18,9 +18,9 @@ class Element {
   pause() { this.paused=true; }
   load() { this.loads++; }
 }
-function gallery(videos,english=false,photos=['/photo.jpg'],muted=[],primary=null,framing={}) {
+function gallery(videos,english=false,photos=['/photo.jpg'],muted=[],primary=null,framing={},reducedMotion=false) {
   const wrap=new Element('div'),main=new Element('img'),thumbs=new Element('div');wrap.appendChild(main);
-  const ctx={window:{addEventListener(){},removeEventListener(){}},document:{addEventListener(){},removeEventListener(){},getElementById:id=>id==='pdp-main-img'?main:thumbs,createElement:tag=>new Element(tag)}};
+  const ctx={window:{addEventListener(){},removeEventListener(){},matchMedia:()=>({matches:reducedMotion})},document:{addEventListener(){},removeEventListener(){},getElementById:id=>id==='pdp-main-img'?main:thumbs,createElement:tag=>new Element(tag)}};
   vm.runInNewContext(fs.readFileSync('js/catalog.js','utf8'),ctx);
   vm.runInNewContext(fs.readFileSync('js/product-gallery.js','utf8'),ctx);
   ctx.window.MJProductGallery(photos,videos,'Product',english,muted,primary,framing);
@@ -73,4 +73,10 @@ test('autoplay does not expose a play or pause button',()=>{
  assert.equal(player.attributes.autoplay,'');assert.equal(player.attributes['webkit-playsinline'],'');
  const actions=wrap.children.find(child=>child.className==='mj-video-actions');
  assert.equal(actions.children.length,0);
+});
+
+test('explicit reduced-motion preference keeps a still photo with no play button',()=>{
+ const {player,wrap}=gallery(['/clip.mp4'],false,['/photo.jpg'],['/clip.mp4'],'/clip.mp4',{},true);
+ assert.equal(player.autoplay,false);assert.equal(player.paused,true);assert.equal(player.poster,'/photo.jpg');
+ assert.equal(wrap.children.find(child=>child.className==='mj-video-actions').children.length,0);
 });
