@@ -9,15 +9,16 @@ class Element {
   setAttribute(k,v) { this.attributes[k]=v; }
   getAttribute(k) { return k==='src'?this.src:this.attributes[k]; }
   addEventListener(_,handler) { this.click=handler; }
+  querySelector() { return null; }
   querySelectorAll() { return this.children; }
   pause() { this.paused=true; }
   load() { this.loads++; }
 }
-function gallery(videos,english=false) {
+function gallery(videos,english=false,photos=['/photo.jpg']) {
   const wrap=new Element('div'),main=new Element('img'),thumbs=new Element('div');wrap.appendChild(main);
   const ctx={window:{},document:{getElementById:id=>id==='pdp-main-img'?main:thumbs,createElement:tag=>new Element(tag)}};
   vm.runInNewContext(fs.readFileSync('js/product-gallery.js','utf8'),ctx);
-  ctx.window.MJProductGallery(['/photo.jpg'],videos,'Product',english);
+  ctx.window.MJProductGallery(photos,videos,'Product',english);
   return {wrap,main,thumbs,player:wrap.children.find(c=>c.tag==='video')};
 }
 test('photo-only products keep their primary image without an empty player',()=>{
@@ -32,4 +33,9 @@ test('published videos are opt-in playback and stop when a photo is selected',()
 });
 test('gallery controls use the active storefront language',()=>{
   for(const [english,label] of [[false,'Ver video 2'],[true,'Play video 2']])assert.equal(gallery(['/clip.mp4'],english).thumbs.children[1].attributes['aria-label'],label);
+});
+
+test('a video-only gallery opens its player without starting playback',()=>{
+  const {main,player}=gallery(['/clip.mp4'],false,[]);
+  assert.equal(main.hidden,true);assert.equal(player.hidden,false);assert.equal(player.src,'/clip.mp4');assert.equal(player.paused,true);
 });

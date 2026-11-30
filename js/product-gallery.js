@@ -30,6 +30,11 @@
         thumb.setAttribute('aria-pressed', String(thumb === button));
       });
     }
+    if (!images.length && videos.length) {
+      var placeholder = wrap.querySelector('.mj-product-img-placeholder');
+      if (placeholder) placeholder.remove();
+      select(media[0], null);
+    }
     if (media.length <= 1) return;
     media.forEach(function (item, index) {
       var button = document.createElement('button');

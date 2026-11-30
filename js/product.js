@@ -188,8 +188,8 @@ async function loadProduct() {
     document.getElementById('pdp-main-img').alt = product.name;
   } else {
     document.getElementById('pdp-main-img').style.display = 'none';
-    document.querySelector('.mj-pdp-main-img-wrap').innerHTML =
-      '<div class="mj-product-img-placeholder" style="aspect-ratio:1;min-height:300px;"><span>✦</span></div>';
+    document.querySelector('.mj-pdp-main-img-wrap').insertAdjacentHTML('beforeend',
+      '<div class="mj-product-img-placeholder" style="aspect-ratio:1;min-height:300px;"><span>✦</span></div>');
   }
 
   // The API includes only videos explicitly published from Proax.
