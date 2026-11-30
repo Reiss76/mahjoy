@@ -192,18 +192,8 @@ async function loadProduct() {
       '<div class="mj-product-img-placeholder" style="aspect-ratio:1;min-height:300px;"><span>✦</span></div>';
   }
 
-  // Thumbnails (if more than 1 image)
-  const thumbsEl = document.getElementById('pdp-thumbnails');
-  if (images.length > 1) {
-    thumbsEl.innerHTML = images.map((url, i) => `
-      <img src="${url}" alt="${product.name} ${i+1}"
-           class="mj-pdp-thumb ${i === 0 ? 'active' : ''}"
-           onclick="
-             document.getElementById('pdp-main-img').src='${url}';
-             document.querySelectorAll('.mj-pdp-thumb').forEach(t=>t.classList.remove('active'));
-             this.classList.add('active');
-           " loading="lazy">`).join('');
-  }
+  // The API includes only videos explicitly published from Proax.
+  window.MJProductGallery(images, (product.videos || []).map(resolveImageUrl).filter(Boolean), product.name, isEnglish);
 
   // Category badge
   document.getElementById('pdp-category-badge').textContent = catLabel;
