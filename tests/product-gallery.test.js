@@ -7,6 +7,7 @@ class Element {
   appendChild(child) { this.children.push(child); child.parentElement=this; }
   replaceChildren() { this.children=[]; }
   setAttribute(k,v) { this.attributes[k]=v; }
+  removeAttribute(k) { delete this.attributes[k]; }
   getAttribute(k) { return k==='src'?this.src:this.attributes[k]; }
   addEventListener(event,handler) { this.events[event]=handler; if(event==='click')this.click=handler; }
   removeEventListener(event) { delete this.events[event]; }
@@ -17,9 +18,9 @@ class Element {
   pause() { this.paused=true; }
   load() { this.loads++; }
 }
-function gallery(videos,english=false,photos=['/photo.jpg'],muted=[],primary=null,framing={}) {
+function gallery(videos,english=false,photos=['/photo.jpg'],muted=[],primary=null,framing={},reducedMotion=false) {
   const wrap=new Element('div'),main=new Element('img'),thumbs=new Element('div');wrap.appendChild(main);
-  const ctx={window:{},document:{addEventListener(){},removeEventListener(){},getElementById:id=>id==='pdp-main-img'?main:thumbs,createElement:tag=>new Element(tag)}};
+  const ctx={window:{addEventListener(){},removeEventListener(){},matchMedia:()=>({matches:reducedMotion})},document:{addEventListener(){},removeEventListener(){},getElementById:id=>id==='pdp-main-img'?main:thumbs,createElement:tag=>new Element(tag)}};
   vm.runInNewContext(fs.readFileSync('js/catalog.js','utf8'),ctx);
   vm.runInNewContext(fs.readFileSync('js/product-gallery.js','utf8'),ctx);
   ctx.window.MJProductGallery(photos,videos,'Product',english,muted,primary,framing);
@@ -36,7 +37,7 @@ test('published videos autoplay and stop when a photo is selected',()=>{
   assert.equal(thumbs.children[0].attributes['aria-pressed'],'true');assert.equal(thumbs.children[1].attributes['aria-pressed'],'false');
 });
 test('gallery controls use the active storefront language',()=>{
-  for(const [english,label] of [[false,'Ver video 2'],[true,'Play video 2']])assert.equal(gallery(['/clip.mp4'],english).thumbs.children[1].attributes['aria-label'],label);
+  for(const [english,label] of [[false,'Ver video 2'],[true,'View video 2']])assert.equal(gallery(['/clip.mp4'],english).thumbs.children[1].attributes['aria-label'],label);
 });
 
 test('a video-only gallery autoplays muted',()=>{
@@ -64,4 +65,18 @@ test('an unavailable primary video falls back to the photo',()=>{
 test('gallery uses saved crop and never stretches the source',()=>{
  const {player}=gallery(['/clip.mp4'],false,[],[],'/clip.mp4',{'/clip.mp4':{fit:'cover',x:20,y:70}});
  assert.equal(player.style.objectFit,'cover');assert.equal(player.style.objectPosition,'20% 70%');assert.equal(player.loop,true);assert.equal(player.autoplay,true);assert.equal(player.muted,true);
+});
+
+test('autoplay does not expose a play or pause button',()=>{
+ const {wrap,player}=gallery(['/clip.mp4'],false,[],['/clip.mp4']);
+ assert.equal(player.paused,false);assert.equal(player.controls,false);
+ assert.equal(player.attributes.autoplay,'');assert.equal(player.attributes['webkit-playsinline'],'');
+ const actions=wrap.children.find(child=>child.className==='mj-video-actions');
+ assert.equal(actions.children.length,0);
+});
+
+test('explicit reduced-motion preference keeps a still photo with no play button',()=>{
+ const {player,wrap}=gallery(['/clip.mp4'],false,['/photo.jpg'],['/clip.mp4'],'/clip.mp4',{},true);
+ assert.equal(player.autoplay,false);assert.equal(player.paused,true);assert.equal(player.poster,'/photo.jpg');
+ assert.equal(wrap.children.find(child=>child.className==='mj-video-actions').children.length,0);
 });

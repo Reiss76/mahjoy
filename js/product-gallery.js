@@ -13,6 +13,7 @@
     if (primaryIndex > 0) media.unshift(media.splice(primaryIndex, 1)[0]);
     var player = document.createElement('video');
     player.id = 'pdp-main-video';
+    if (images.length) player.poster = images[0];
     player.controls = false;
     player.playsInline = true;
     player.preload = 'metadata';
@@ -49,8 +50,8 @@
       button.type = 'button';
       button.className = 'mj-pdp-thumb' + (index === 0 ? ' active' : '');
       button.setAttribute('aria-pressed', String(index === 0));
-      button.setAttribute('aria-label', (item.video ? (english ? 'Play video ' : 'Ver video ') : (english ? 'View photo ' : 'Ver foto ')) + (index + 1));
-      if (item.video) { button.textContent = '▶'; button.classList.add('mj-pdp-video-thumb'); }
+      button.setAttribute('aria-label', (item.video ? (english ? 'View video ' : 'Ver video ') : (english ? 'View photo ' : 'Ver foto ')) + (index + 1));
+      if (item.video) { button.textContent = 'Video'; button.classList.add('mj-pdp-video-thumb'); }
       else {
         var image = document.createElement('img'); image.src = item.url; image.alt = ''; image.loading = 'lazy'; button.appendChild(image);
       }
