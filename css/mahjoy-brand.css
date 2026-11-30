@@ -950,9 +950,15 @@ body.w-nav-open #mj-wa-bubble { display: none !important; }
 /* Published video media stays inside the product photo frame. */
 .mj-pdp-has-video { aspect-ratio: 1; }
 .mj-pdp-has-video .mj-pdp-main-img { height: 100% !important; object-fit: contain !important; }
-.mj-pdp-main-video { width: 100%; height: 100%; object-fit: contain; }
+.mj-pdp-main-video { width: 100%; height: 100%; object-fit: cover; }
 .mj-pdp-main-video[hidden] { display: none; }
 button.mj-pdp-thumb { padding: 0; overflow: hidden; background: #fdf8fb; }
 button.mj-pdp-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 button.mj-pdp-video-thumb { color: var(--burgundy); font-size: 1.25rem; }
 button.mj-pdp-thumb:focus-visible { outline: 2px solid var(--burgundy); outline-offset: 2px; }
+
+/* Quiet video controls leave the product unobscured; no native play overlay. */
+.mj-card-video-wrap,.mj-pdp-has-video {position:relative;overflow:hidden;}
+.mj-video-actions {position:absolute;right:12px;bottom:12px;display:flex;gap:6px;z-index:2;}
+.mj-video-actions button {border:1px solid rgba(255,255,255,.7);border-radius:50%;width:36px;height:36px;background:rgba(54,13,29,.65);color:white;cursor:pointer;font:16px/1 sans-serif;}
+.mj-video-actions button:focus-visible {outline:2px solid var(--burgundy,#681029);outline-offset:3px;}
