@@ -55,33 +55,22 @@
     player.muted = true;
     player.setAttribute('muted', '');
     player.setAttribute('playsinline', '');
+    player.setAttribute('webkit-playsinline', '');
+    player.setAttribute('autoplay', '');
+    player.setAttribute('loop', '');
+    player.removeAttribute('controls');
     player.style.objectFit = frame.fit;
     player.style.objectPosition = frame.x + '% ' + frame.y + '%';
     const controls = document.createElement('div');
     controls.className = 'mj-video-actions';
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    let manualPause = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    player.autoplay = !manualPause;
     let visible = false;
     let disposed = false;
-    function label() {
-      toggle.textContent = player.paused ? '▶' : 'Ⅱ';
-      toggle.setAttribute('aria-label', player.paused ? (english ? 'Play video' : 'Reproducir video') : (english ? 'Pause video' : 'Pausar video'));
-    }
     function start() {
-      if (disposed || manualPause || !visible || player.hidden || document.hidden) return;
+      if (disposed || !visible || player.hidden || document.hidden || !player.paused) return;
       const attempt = player.play();
-      if (attempt && attempt.catch) attempt.catch(label);
+      // Safari can reject autoplay at OS level. Keep the first frame, never add a play overlay.
+      if (attempt && attempt.catch) attempt.catch(function () {});
     }
-    toggle.addEventListener('click', function () {
-      manualPause = !player.paused;
-      if (manualPause) player.pause(); else { visible = true; start(); }
-      label();
-    });
-    player.addEventListener('play', label);
-    player.addEventListener('pause', label);
-    controls.appendChild(toggle);
     if (allowSound) {
       const sound = document.createElement('button');
       sound.type = 'button';
@@ -94,7 +83,6 @@
       soundLabel(); controls.appendChild(sound);
     }
     player.parentElement.appendChild(controls);
-    label();
     const observer = window.IntersectionObserver ? new window.IntersectionObserver(function (entries) {
       visible = entries[0].isIntersecting;
       if (visible) start(); else player.pause();
@@ -102,9 +90,15 @@
     if (observer) observer.observe(player); else { visible = true; start(); }
     function visibility() { if (document.hidden) player.pause(); else start(); }
     document.addEventListener('visibilitychange', visibility);
+    player.addEventListener('loadeddata', start);
+    player.addEventListener('canplay', start);
+    window.addEventListener('pageshow', start);
+    document.addEventListener('touchend', start, {passive:true});
     return function () {
       disposed = true; player.pause(); if (observer) observer.disconnect(); controls.remove();
-      player.removeEventListener('play', label); player.removeEventListener('pause', label);
+      player.removeEventListener('loadeddata', start); player.removeEventListener('canplay', start);
+      window.removeEventListener('pageshow', start);
+      document.removeEventListener('touchend', start);
       document.removeEventListener('visibilitychange', visibility);
     };
   }
