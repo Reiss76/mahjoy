@@ -96,7 +96,8 @@ function formatPrice(price, priceUsd) {
 }
 
 function getProductPrice(product) {
-  return formatPrice(product.price, product.priceUsd ?? product.price_usd);
+  const offer = window.MJCatalog.promotion(product, isEnglish);
+  return offer ? formatPrice(offer.price, offer.price) : formatPrice(product.price, product.priceUsd ?? product.price_usd);
 }
 
 function guessCategory(product) {
@@ -201,7 +202,7 @@ async function loadProduct() {
   // Name, SKU, price, description
   document.getElementById('pdp-name').textContent = product.name;
   document.getElementById('pdp-sku').textContent = product.sku || '';
-  document.getElementById('pdp-price').textContent = getProductPrice(product);
+  document.getElementById('pdp-price').innerHTML = window.MJCatalog.originalPriceMarkup(product, isEnglish) + getProductPrice(product) + window.MJCatalog.promotionMarkup(product, isEnglish);
 
   const descEl = document.getElementById('pdp-description');
   // Use API description, fallback to local descriptions map
