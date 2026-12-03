@@ -284,7 +284,7 @@
       if(!p)changedCart();const qty=cartQuantity(item),key=p.sku.trim().toLowerCase();
       observed.set(key,(observed.get(key)||0)+qty);
       return {...item,id:item.id ?? p.id,qty,price:p.price,price_usd:p.priceUsd ?? p.price_usd,
-        sku:p.sku.trim(),name:p.name || item.name,image:p.image || item.image,upsell_discount_pct:Number(p.upsell_discount_pct)||0};
+        sku:p.sku.trim(),name:p.name || item.name,image:p.image || item.image,product_discount_pct:Number(p.product_discount_pct)||0,upsell_discount_pct:Number(p.upsell_discount_pct)||0};
     });
     const identity=quantities=>JSON.stringify([...quantities].sort(([a],[b])=>a.localeCompare(b)));
     if(identity(expected)!==identity(observed))changedCart();
@@ -301,7 +301,7 @@
   function cartUnitPrice(item,currency,discountPct=0) {
     const base=Number(currency==='USD'?(item.priceUsd??item.price_usd):item.price);
     const campaignPct=currency==='MXN' ? window.MJBuenFin?.discountPct?.() || 0 : 0;
-    const rate=Math.max(Number(discountPct)||0,Number(item.upsell_discount_pct)||0,campaignPct);
+    const rate=Math.max(Number(discountPct)||0,Number(item.upsell_discount_pct)||0,Number(item.product_discount_pct)||0,Number(item.promotion?.discountPct)||0,campaignPct);
     if(!['MXN','USD'].includes(currency)||!Number.isFinite(base)||base<=0||!Number.isFinite(rate)||rate<0||rate>=100)throw new Error('Invalid product price');
     return Math.round(base*(1-rate/100)*100)/100;
   }

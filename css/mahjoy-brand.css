@@ -979,3 +979,8 @@ button.mj-pdp-thumb:focus-visible { outline: 2px solid var(--burgundy); outline-
  .mj-card-gallery-count {padding:7px 9px;}
  .mj-card-swipe-hint {position:absolute;bottom:10px;left:10px;display:block;max-width:calc(100% - 75px);border-radius:999px;background:#fff;color:var(--burgundy);padding:7px 9px;font:500 10px/1.2 'Plus Jakarta Sans',sans-serif;pointer-events:none;}
 }
+
+/* Product-specific offers retain the normal Mahjoy price hierarchy. */
+.mj-original-price { font-size: .85em; font-weight: 400; margin-inline-end: .5em; }
+.mj-product-offer { color: var(--burgundy); font-size: .875rem; font-weight: 600; line-height: 1.5; margin-top: .5rem; }
+.mj-product-offer-rate { font-weight: 800; white-space: nowrap; }

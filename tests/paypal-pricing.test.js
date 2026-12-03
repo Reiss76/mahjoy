@@ -176,3 +176,19 @@ test('a slower price refresh never overwrites canonical prices already accepted 
   pending[1](response(200));await second;pending[0](response(100));await first;
   assert.equal(f.getCart()[0].price,200);assert.equal(f.saved.length,1);
 });
+
+for(const currency of ['MXN','USD']) for(const kind of ['normal','express','cart']) {
+ test(`Noel promotion survives actual ${kind} ${currency} payment entrypoint`,async()=>{
+  const product={id:103,sku:'MAT-Merry',name:'Mat Noel',price:1400,price_usd:90,qty:1,promotion:{discountPct:15}};
+  const f=harness.fixture(currency,{nativeShipping:true,cart:[product]}),original=f.ctx.fetch;
+  f.ctx.fetch=async(path,init)=>{
+   if(path==='/api/checkout/prices')return{ok:true,json:async()=>({items:quoteItems([product],JSON.parse(init.body).items,currency)})};
+   return original(path,init);
+  };
+  const options=await harness.entrypoint(f,kind,currency);
+  await options.createOrder({},{});
+  const unit=f.requests.find(r=>r.path.endsWith('/paypal/create')).body.payload.purchase_units[0];
+  assert.equal(unit.amount.value,currency==='MXN'?'1190.00':'76.50');
+  assert.equal(unit.items[0].unit_amount.value,unit.amount.value);
+ });
+}

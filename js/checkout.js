@@ -48,7 +48,7 @@ let selectedShippingCost = 0; // Set by shipping quote script
 function getDiscountedTotal() {
   if (!currentProduct) return 0;
   const campaignPct = isEnCheckout ? 0 : window.MJBuenFin?.discountPct?.() || 0;
-  const pct = Math.max((appliedDiscount || window.MJAppliedDiscount)?.pct || 0,campaignPct);
+  const pct = Math.max((appliedDiscount || window.MJAppliedDiscount)?.pct || 0,campaignPct,Number(currentProduct.promotion?.discountPct)||0);
   return Math.round(getProductPrice(currentProduct) * (1-pct/100) * 100) / 100 * qty;
 }
 
@@ -104,12 +104,14 @@ function updateTotals() {
   const discRow = document.getElementById('co-discount-row');
   const campaignPct = isEnCheckout ? 0 : window.MJBuenFin?.discountPct?.() || 0;
   const discount = appliedDiscount || window.MJAppliedDiscount;
-  const pct = Math.max(discount?.pct || 0,campaignPct);
+  const pct = Math.max(discount?.pct || 0,campaignPct,Number(currentProduct.promotion?.discountPct)||0);
   if (pct > 0 && unit) {
     const saving = sub - getDiscountedTotal();
     discRow.style.display = 'flex';
     document.getElementById('co-discount-label').textContent =
-      campaignPct >= (discount?.pct || 0) ? 'Buen Fin (10%)' : `Descuento ${pct}% (${discount.vendorName})`;
+      Number(currentProduct.promotion?.discountPct) === pct
+        ? (isEN ? currentProduct.promotion.labelEn : currentProduct.promotion.labelEs) + ` (${pct}%)`
+        : campaignPct >= (discount?.pct || 0) ? 'Buen Fin (10%)' : `Descuento ${pct}% (${discount.vendorName})`;
     document.getElementById('co-discount-amount').textContent = `-${formatPrice(saving)}`;
   } else {
     discRow.style.display = 'none';
@@ -197,8 +199,15 @@ async function loadCheckout() {
   let product = null;
   
   try {
-    // First try to fetch from API directly by ID or SKU
-    if (productId) {
+    // Use the public catalog so product offers match the cart and server quote.
+    const catalogResponse = await fetch('https://proax.app/api/public/mahjoy/catalog/products');
+    if (catalogResponse.ok) {
+      const catalog = await catalogResponse.json();
+      product = (catalog.products || []).find(p => productId ? p.id === productId : p.sku?.toLowerCase() === productSku?.toLowerCase());
+      if (product) product = {...product, primary_image_url: product.image || product.primary_image_url};
+    }
+    // Retain the existing product lookup for catalog-unlisted legacy links.
+    if (!product && productId) {
       const res = await fetch(`${MJ_API_BASE}/public/shop/mahjoy/products/${productId}`);
       if (res.ok) {
         product = await res.json();
