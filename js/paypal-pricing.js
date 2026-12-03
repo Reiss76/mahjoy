@@ -301,7 +301,7 @@
   function cartUnitPrice(item,currency,discountPct=0) {
     const base=Number(currency==='USD'?(item.priceUsd??item.price_usd):item.price);
     const campaignPct=currency==='MXN' ? window.MJBuenFin?.discountPct?.() || 0 : 0;
-    const rate=Math.max(Number(discountPct)||0,Number(item.upsell_discount_pct)||0,Number(item.product_discount_pct)||0,campaignPct);
+    const rate=Math.max(Number(discountPct)||0,Number(item.upsell_discount_pct)||0,Number(item.product_discount_pct)||0,Number(item.promotion?.discountPct)||0,campaignPct);
     if(!['MXN','USD'].includes(currency)||!Number.isFinite(base)||base<=0||!Number.isFinite(rate)||rate<0||rate>=100)throw new Error('Invalid product price');
     return Math.round(base*(1-rate/100)*100)/100;
   }
