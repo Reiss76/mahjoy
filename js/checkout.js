@@ -200,7 +200,7 @@ async function loadCheckout() {
   
   try {
     // Use the public catalog so product offers match the cart and server quote.
-    const catalogResponse = await fetch(`${MJ_API_BASE}/public/mahjoy/catalog/products`);
+    const catalogResponse = await fetch('https://proax.app/api/public/mahjoy/catalog/products');
     if (catalogResponse.ok) {
       const catalog = await catalogResponse.json();
       product = (catalog.products || []).find(p => productId ? p.id === productId : p.sku?.toLowerCase() === productSku?.toLowerCase());

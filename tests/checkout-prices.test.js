@@ -170,3 +170,17 @@ test('checkout restores the submitted and displayed quantity before loading USD 
  vm.runInContext(fs.readFileSync('js/checkout.js','utf8'),ctx);await ctx.loadCheckout();
  assert.equal(elements['co-qty'].value,'3');assert.equal(elements['co-qty-display'].textContent,'3');assert.match(elements['co-subtotal'].textContent,/1,140/);
 });
+
+test('direct checkout uses the published Noel offer for display and PayPal in both currencies',async()=>{
+ for(const [english,currency,total] of [[true,'USD',76.5],[false,'MXN',1190]]) {
+  const ctx=browser(),elements={};ctx.URLSearchParams=URLSearchParams;
+  ctx.window.location={pathname:english?'/en/checkout.html':'/checkout.html',search:'?id=103',hash:''};
+  ctx.document={addEventListener(){},getElementById:id=>id==='co-wa-btn'?null:elements[id]||(elements[id]={style:{},value:'1',textContent:'',addEventListener(){}})};
+  const product={id:103,sku:'MAT-Merry',name:'Mat Noel',price:1400,priceUsd:90,promotion:{discountPct:15,labelEs:'Descuento especial por últimas unidades',labelEn:'Special discount on the last remaining units'}};
+  ctx.fetch=async()=>({ok:true,json:async()=>({products:[product]})});
+  vm.runInContext(fs.readFileSync('js/checkout.js','utf8'),ctx);await ctx.loadCheckout();
+  assert.equal(ctx.window.MJPayPalPricing.cartUnitPrice(ctx.window.MJCheckoutProduct,currency),total);
+  assert.match(elements['co-discount-label'].textContent,english?/last remaining units/:/últimas unidades/);
+  assert.match(elements['co-total'].textContent,english?/76\.50/:/1,190/);
+ }
+});
