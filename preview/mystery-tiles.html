@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Mahjoy · Una ficha, una sorpresa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mystery-tiles.css">
+<script src="mystery-tiles.js" defer></script>
+</head>
+<body>
+  <div class="preview-tools"><span data-copy="demo">Vista previa · sin premios reales</span><nav aria-label="Idioma"><button type="button" data-lang="es" aria-pressed="true">ES</button><span aria-hidden="true">/</span><button type="button" data-lang="en" aria-pressed="false">EN</button></nav></div>
+  <main class="store-scene" id="store-scene">
+    <header><img src="../images/logo-burgundy.svg" alt="Mahjoy"><span>Think. Play. Mahjong.</span></header>
+    <section class="store-hero"><div><h1 data-copy="storeTitle">Las mejores jugadas empiezan juntas.</h1><button type="button" id="open-game" data-copy="open">Descubre tu sorpresa</button></div><img src="../images/home-tiles.jpg" alt="Fichas Mahjoy"/></section>
+    <section class="proposal"><h2 data-copy="proposalTitle">Premios propuestos</h2><p data-copy="proposalIntro">Bonos fijos, con compra mínima y sin acumular promociones. Elige uno para probar su pantalla.</p><div class="reward-options"><button type="button" data-preview-prize="0">$100 MXN <span data-copy="tier1">desde $2,500</span></button><button type="button" data-preview-prize="1">$150 MXN <span data-copy="tier2">desde $4,000</span></button><button type="button" data-preview-prize="2">$200 MXN <span data-copy="tier3">desde $6,000</span></button></div></section>
+  </main>
+  <dialog id="game" aria-labelledby="game-title" aria-describedby="game-subtitle">
+    <button type="button" id="close-game" class="close" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <div class="game-inner">
+      <img class="game-logo" src="../images/logo-burgundy.svg" alt="Mahjoy">
+      <div id="pick-heading"><h2 id="game-title" tabindex="-1" data-copy="title">Una ficha.<br><em>Una sorpresa.</em></h2><p id="game-subtitle" data-copy="subtitle">Elige una y descubre un detalle para tu próxima jugada.</p></div>
+      <div class="tiles" role="group" aria-label="Elige una ficha">
+        <button type="button" class="tile ivory" data-tile="0" aria-label="Elegir la primera ficha"><span class="tile-body"><span class="tile-front"><span class="question" aria-hidden="true">?</span><span class="tile-signature" aria-hidden="true">MAH JOY</span></span><span class="tile-back" aria-hidden="true"><span class="bonus-word">BONO</span><strong class="bonus-value"></strong><small>MXN</small><svg class="spark" viewBox="0 0 40 40"><path d="m20 0 4 13 11-8-8 12 13 3-13 4 8 11-12-8-3 13-4-13-11 8 8-12L0 20l13-4L5 5l12 8Z"/></svg></span></span></button>
+        <button type="button" class="tile rose" data-tile="1" aria-label="Elegir la segunda ficha"><span class="tile-body"><span class="tile-front"><span class="question" aria-hidden="true">?</span><span class="tile-signature" aria-hidden="true">MAH JOY</span></span><span class="tile-back" aria-hidden="true"><span class="bonus-word">BONO</span><strong class="bonus-value"></strong><small>MXN</small><svg class="spark" viewBox="0 0 40 40"><path d="m20 0 4 13 11-8-8 12 13 3-13 4 8 11-12-8-3 13-4-13-11 8 8-12L0 20l13-4L5 5l12 8Z"/></svg></span></span></button>
+        <button type="button" class="tile lilac" data-tile="2" aria-label="Elegir la tercera ficha"><span class="tile-body"><span class="tile-front"><span class="question" aria-hidden="true">?</span><span class="tile-signature" aria-hidden="true">MAH JOY</span></span><span class="tile-back" aria-hidden="true"><span class="bonus-word">BONO</span><strong class="bonus-value"></strong><small>MXN</small><svg class="spark" viewBox="0 0 40 40"><path d="m20 0 4 13 11-8-8 12 13 3-13 4 8 11-12-8-3 13-4-13-11 8 8-12L0 20l13-4L5 5l12 8Z"/></svg></span></span></button>
+      </div>
+      <div id="pick-footer"><p class="pick-hint" data-copy="hint">Tres fichas. Un detalle hecho para ti.</p><button type="button" class="text-action" id="skip-game" data-copy="skip">Seguir explorando</button></div>
+      <section id="result" hidden aria-live="polite" aria-atomic="true"><h3 id="result-title"></h3><p id="result-minimum"></p><button type="button" class="primary" id="show-example" data-copy="example">Ver cómo se aplicaría</button><div id="receipt" hidden></div><p class="result-terms" data-copy="resultTerms">Un bono por pedido. No acumulable. Vigencia propuesta: 7 días.</p></section>
+      <details class="rules"><summary data-copy="rulesTitle">Premios y condiciones</summary><div><p data-copy="rules">Propuesta para México: $100 en compras desde $2,500; $150 desde $4,000; o $200 desde $6,000 MXN. Mínimo sobre productos elegibles, sin envío. No se combina con descuentos, referidos ni productos ya rebajados. Sujeto a aprobación.</p><p data-copy="odds">Distribución propuesta: 60% / 30% / 10%, respectivamente. Esta demo no genera cupones, no pide tus datos y no modifica el carrito.</p></div></details>
+    </div>
+  </dialog>
+</body>
+</html>
