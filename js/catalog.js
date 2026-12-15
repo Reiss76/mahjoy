@@ -181,6 +181,9 @@
     const element = document.createElement(separateLink ? 'div' : 'a');
     element.href = state.soldOut ? '#' : 'product.html#' + product.id;
     element.className = 'mj-prod-card' + (state.soldOut ? ' mj-sold-out' : '') + (state.presale ? ' mj-presale' : '');
+    // Campaign applies only to the Golden Brown rack, in both storefronts.
+    const newProduct = String(product.sku || '').trim().toLowerCase() === 'rack-brown';
+    const newBadge = newProduct ? '<span class="mj-new-product-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 0 2.5 7.2 6-3.7-3.7 6L24 12l-7.2 2.5 3.7 6-6-3.7L12 24l-2.5-7.2-6 3.7 3.7-6L0 12l7.2-2.5-3.7-6 6 3.7Z"/></svg>New Product!</span>' : '';
     const badge = state.label ? '<span class="mj-coming-soon-badge" style="background:var(--orchid);">' + escape(state.label) + '</span>' : '';
     let media = primaryVideo ? '<video src="' + escape(primaryVideo) + '"' + (image ? ' poster="' + escape(image) + '"' : '') + ' autoplay loop muted playsinline preload="metadata"' + ' class="mj-prod-card-img" style="object-fit:cover" aria-label="' + (english ? 'Product video' : 'Video del producto') + '"></video>' : null;
     if (gallery) {
@@ -190,7 +193,7 @@
           : '<img src="' + escape(item.url) + '" alt="' + escape(product.name) + ' — ' + (index + 1) + '" loading="lazy" draggable="false" class="mj-prod-card-img">') + '</div>'
       ).join('') + '</div><div class="mj-card-gallery-nav"><button type="button" data-gallery-step="-1" aria-label="' + (english ? 'Previous photo' : 'Foto anterior') + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><span class="mj-card-gallery-count" aria-live="polite">1 / ' + items.length + '</span><button type="button" data-gallery-step="1" aria-label="' + (english ? 'Next photo' : 'Siguiente foto') + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button></div><span class="mj-card-swipe-hint">' + (english ? 'Swipe to explore' : 'Desliza para ver más') + '</span>';
     }
-    element.innerHTML = badge + (media ? '<div class="mj-card-video-wrap">' + media + '</div>' : (image ? '<img src="' + escape(image) + '" alt="' + escape(product.name) + '" class="mj-prod-card-img" style="' + (state.soldOut ? 'opacity:0.7;' : '') + '" onerror="this.style.display=\'none\'">' : '<div class="mj-prod-card-img" style="height:200px;"></div>'))
+    element.innerHTML = badge + newBadge + (media ? '<div class="mj-card-video-wrap">' + media + '</div>' : (image ? '<img src="' + escape(image) + '" alt="' + escape(product.name) + '" class="mj-prod-card-img" style="' + (state.soldOut ? 'opacity:0.7;' : '') + '" onerror="this.style.display=\'none\'">' : '<div class="mj-prod-card-img" style="height:200px;"></div>'))
       + (separateLink ? '<a href="' + element.href + '" style="display:block;color:inherit;text-decoration:none;">' : '')
       + '<div class="mj-prod-card-body"><div class="mj-prod-card-name" title="' + escape(product.name) + '">' + escape(product.name) + '</div><div class="mj-prod-card-price">' + originalPriceMarkup(product, english) + escape(price) + '</div>' + promotionMarkup(product, english)
       + (state.soldOut ? '' : '<span style="display:inline-block;margin-top:10px;background:var(--burgundy);color:#fff;font-family:Plus Jakarta Sans,sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:8px 18px;border-radius:999px;">' + (english ? 'View Product' : 'Ver producto') + '</span>') + '</div>' + (separateLink ? '</a>' : '');
